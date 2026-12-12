@@ -473,6 +473,9 @@ body.lightbox-open{overflow:hidden}
 .behind-waves-mosaic .behind-video-card.mosaic-feature{grid-column:span 2;grid-row:span 3}
 .behind-waves-mosaic .behind-video-frame{height:100%;aspect-ratio:auto}
 .behind-waves-mosaic .gallery-media{object-fit:cover;object-position:center 55%}
+/* The campaign gallery on the schools page: serif heading in the site gold. */
+.school-gallery.school-gallery-campaign .gallery-heading h2{font-family:var(--serif);font-weight:400;color:var(--gold2);letter-spacing:-.055em}
+
 @media(max-width:640px){
   .school-gallery .school-mosaic.behind-waves-mosaic{grid-template-columns:1fr;grid-auto-rows:auto;gap:10px}
   .behind-waves-mosaic .behind-video-card,.behind-waves-mosaic .behind-video-card.mosaic-feature{grid-column:span 1;grid-row:auto;padding:6px;border-radius:12px}
