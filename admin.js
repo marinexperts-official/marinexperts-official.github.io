@@ -1112,9 +1112,12 @@ function renderGalleryManager() {
 
   const cards = readCardGalleries(galleryHtml(), collection.id);
   cardSelect.replaceChildren();
-  cards.forEach((card, index) => {
+  cards.forEach(card => {
     const option = document.createElement('option');
-    option.value = String(index);
+    // The value is the card's own position in the mosaic, not its place in this
+    // list. A section that mixes photo cards with video cards has gaps between
+    // the photo cards, and every edit below addresses a card by that position.
+    option.value = String(card.index);
     option.textContent = `${card.label} · ${card.caption || 'card'} (${card.photos.length})`;
     cardSelect.append(option);
   });
@@ -1123,9 +1126,9 @@ function renderGalleryManager() {
     if (note) note.textContent = 'This section has no cards yet.';
     return;
   }
-  if (state.galleryCard >= cards.length) state.galleryCard = 0;
+  if (!cards.some(item => item.index === state.galleryCard)) state.galleryCard = cards[0].index;
   cardSelect.value = String(state.galleryCard);
-  const card = cards[state.galleryCard];
+  const card = cards.find(item => item.index === state.galleryCard) || cards[0];
   const room = Math.max(0, CARD_LIMITS.maxPhotos - card.photos.length);
 
   releaseStalePreviewUrls();
@@ -1306,7 +1309,7 @@ async function saveGallery() {
     return;
   }
   const cards = readCardGalleries(galleryHtml(), collection.id);
-  const chosen = cards[state.galleryCard];
+  const chosen = cards.find(item => item.index === state.galleryCard) || cards[0];
   const room = chosen ? Math.max(0, CARD_LIMITS.maxPhotos - chosen.photos.length) : 0;
   if (state.galleryQueue.length > room) {
     setStatus(status, `This card has room for ${room} more photo${room === 1 ? '' : 's'} and ${state.galleryQueue.length} are waiting. Take some out of the batch first.`, 'error');
