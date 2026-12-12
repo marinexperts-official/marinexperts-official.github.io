@@ -466,18 +466,19 @@ body.lightbox-open{overflow:hidden}
 
 /* Behind the Waves: the video wall sits in the same collage grid as the school
    galleries, instead of a centred row of identical portrait cards. */
-/* The clips are all portrait, so the collage is one tall feature tile with the
-   rest stacked beside it, rather than wide cells that would crop them to a band. */
-.school-gallery .school-mosaic.behind-waves-mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(150px,15vw);gap:10px;justify-content:stretch}
-.behind-waves-mosaic .behind-video-card{flex:none;max-width:none;width:auto;height:100%;margin:0;padding:8px;border-radius:16px}
-.behind-waves-mosaic .behind-video-card.mosaic-feature{grid-column:span 2;grid-row:span 3}
+/* Photos and clips now share the one collage: four columns, a clip is a tall
+   cell, and the photo cards keep their feature/small/wide spans so the two
+   kinds interleave in reading order. */
+.school-gallery .school-mosaic.behind-waves-mosaic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(130px,14vw);grid-auto-flow:dense;gap:10px;justify-content:stretch}
+.behind-waves-mosaic .behind-video-card{flex:none;max-width:none;grid-column:span 1;grid-row:span 2;width:auto;height:100%;margin:0;padding:8px;border:1px solid rgba(201,164,106,.25);border-radius:16px;overflow:hidden;background:linear-gradient(145deg,rgba(224,195,145,.14),#0b2338 32%,#07192a);box-shadow:0 16px 38px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.06)}
 .behind-waves-mosaic .behind-video-frame{height:100%;aspect-ratio:auto}
 .behind-waves-mosaic .gallery-media{object-fit:cover;object-position:center 55%}
 /* The campaign gallery on the schools page: serif heading in the site gold. */
 .school-gallery.school-gallery-campaign .gallery-heading h2{font-family:var(--serif);font-weight:400;color:var(--gold2);letter-spacing:-.055em}
 
+@media(max-width:900px){.school-gallery .school-mosaic.behind-waves-mosaic{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(120px,26vw)}}
 @media(max-width:640px){
-  .school-gallery .school-mosaic.behind-waves-mosaic{grid-template-columns:1fr;grid-auto-rows:auto;gap:10px}
-  .behind-waves-mosaic .behind-video-card,.behind-waves-mosaic .behind-video-card.mosaic-feature{grid-column:span 1;grid-row:auto;padding:6px;border-radius:12px}
-  .behind-waves-mosaic .behind-video-card .behind-video-frame{height:auto;aspect-ratio:4/5}
+  .school-gallery .school-mosaic.behind-waves-mosaic{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:130px;gap:8px}
+  .behind-waves-mosaic .behind-video-card{padding:6px;border-radius:12px}
+  .behind-waves-mosaic .behind-video-frame{border-radius:9px}
 }
