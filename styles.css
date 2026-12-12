@@ -482,3 +482,11 @@ body.lightbox-open{overflow:hidden}
   .behind-waves-mosaic .behind-video-card{padding:6px;border-radius:12px}
   .behind-waves-mosaic .behind-video-frame{border-radius:9px}
 }
+
+/* Mobile: the proof strip sat about 120px below the campaign card (an auto
+   margin plus 54px of padding). Pull it up so the year labels sit under the
+   card instead of floating in empty space. */
+@media(max-width:640px){.hero .hero-proof{padding-top:20px;margin-top:24px}}
+
+/* The campaign stat numbers sit centred above their captions. */
+.campaign-stat{align-items:center;text-align:center}
