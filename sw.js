@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marinexperts-site-v93';
+const CACHE_NAME = 'marinexperts-site-v92';
 const CORE_FILES = [
   './',
   './index.html',
@@ -35,7 +35,7 @@ const CORE_FILES = [
   './assets/sponsor-aast.webp',
   './assets/sponsor-makers-electronics.png',
   './assets/sponsor-synthesis-3d.png',
-  './assets/sponsor-solidworks.png',
+  './assets/sponsor-solidworks-2026.png',
   './assets/sponsor-altium.png',
   './assets/sponsor-ansys-2026.png'
 ];
