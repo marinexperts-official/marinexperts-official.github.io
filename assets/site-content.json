@@ -109,12 +109,12 @@
     },
     {
       "key": "board",
-      "label": "The board",
+      "label": "Our Board",
       "href": "#team"
     },
     {
       "key": "portal",
-      "label": "Our portal",
+      "label": "Our Portal",
       "href": "portal.html"
     }
   ]
