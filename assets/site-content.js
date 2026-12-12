@@ -41,7 +41,10 @@ const TEASER_PAGES = [
   {
     page: 'behind-the-waves.html',
     fill(doc) {
-      const cards = doc.querySelectorAll('#behind-cards .mosaic-tile');
+      // Only the cards that hold a photo can fill a preview tile. The collage
+      // also carries the video cards, and counting those left tiles empty.
+      const cards = [...doc.querySelectorAll('#behind-cards .mosaic-tile')]
+        .filter(card => card.querySelector('img.mosaic-photo'));
       document.querySelectorAll('.school-preview-tile[data-behind]').forEach(tile => {
         const card = cards[Number(tile.dataset.behind) - 1];
         const photo = card ? card.querySelector('img.mosaic-photo') : null;
