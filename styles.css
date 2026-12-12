@@ -458,3 +458,23 @@ body.lightbox-open{overflow:hidden}
 
 .member-notify-fallback{margin:0;padding:.7rem 1rem;background:#0b2135;color:rgba(242,220,180,.75);font-size:.82rem}
 .member-notify-fallback a{color:#e0c391;text-decoration:underline}
+
+/* The mobile menu lists "Our Portal" with the same weight as its siblings. */
+@media(max-width:640px){
+  .topbar:not(.portal-topbar) .mobile-nav-panel .nav-links .portal-link{font-size:12px;letter-spacing:.04em;margin:0;color:#bdc8cc}
+}
+
+/* Behind the Waves: the video wall sits in the same collage grid as the school
+   galleries, instead of a centred row of identical portrait cards. */
+/* The clips are all portrait, so the collage is one tall feature tile with the
+   rest stacked beside it, rather than wide cells that would crop them to a band. */
+.school-gallery .school-mosaic.behind-waves-mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(150px,15vw);gap:10px;justify-content:stretch}
+.behind-waves-mosaic .behind-video-card{flex:none;max-width:none;width:auto;height:100%;margin:0;padding:8px;border-radius:16px}
+.behind-waves-mosaic .behind-video-card.mosaic-feature{grid-column:span 2;grid-row:span 3}
+.behind-waves-mosaic .behind-video-frame{height:100%;aspect-ratio:auto}
+.behind-waves-mosaic .gallery-media{object-fit:cover;object-position:center 55%}
+@media(max-width:640px){
+  .school-gallery .school-mosaic.behind-waves-mosaic{grid-template-columns:1fr;grid-auto-rows:auto;gap:10px}
+  .behind-waves-mosaic .behind-video-card{grid-column:span 1;grid-row:auto;padding:6px;border-radius:12px}
+  .behind-waves-mosaic .behind-video-card .behind-video-frame{height:auto;aspect-ratio:4/5}
+}
