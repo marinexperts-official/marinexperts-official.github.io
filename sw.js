@@ -37,7 +37,7 @@ const CORE_FILES = [
   './assets/sponsor-synthesis-3d.png',
   './assets/sponsor-solidworks.png',
   './assets/sponsor-altium.png',
-  './assets/sponsor-ansys.png'
+  './assets/sponsor-ansys-2026.png'
 ];
 
 self.addEventListener('install', event => {
