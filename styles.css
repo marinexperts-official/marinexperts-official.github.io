@@ -490,3 +490,6 @@ body.lightbox-open{overflow:hidden}
 
 /* The campaign stat numbers sit centred above their captions. */
 .campaign-stat{align-items:center;text-align:center}
+
+/* Each year and number sits centred over its caption in the proof strip. */
+.hero-proof div{align-items:center;text-align:center}
