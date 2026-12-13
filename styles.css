@@ -516,3 +516,17 @@ body.lightbox-open{overflow:hidden}
    frame instead of only the deck behind them. */
 .subhero-background-video.btw-hero-video{object-position:46% 50%}
 @media(max-width:640px){.subhero-background-video.btw-hero-video{object-position:40% 50%}}
+
+/* ---------- albums: a gallery reads as a set you can flip through ---------- */
+.mosaic-tile .album-expand{position:absolute;top:10px;right:10px;z-index:5;width:26px;height:26px;padding:0;display:grid;place-items:center;border:1px solid rgba(201,164,106,.42);border-radius:50%;background:rgba(7,25,42,.55);color:#e0c391;opacity:.5;transform:translateY(-3px);transition:opacity .28s ease,transform .28s ease,border-color .28s ease,background .28s ease;cursor:pointer;backdrop-filter:blur(7px)}
+.mosaic-tile .album-expand svg{width:13px;height:13px;display:block}
+.mosaic-tile:hover .album-expand,.mosaic-tile:focus-visible .album-expand{opacity:1;transform:none}
+.mosaic-tile .album-expand:hover{border-color:rgba(224,195,145,.85);background:rgba(7,25,42,.8)}
+@media(hover:none){.mosaic-tile .album-expand{opacity:.92;transform:none}}
+.mosaic-tile .album-badge{position:absolute;left:auto;top:auto;right:10px;bottom:10px;z-index:5;line-height:1;white-space:nowrap;padding:5px 9px 4px;border:1px solid rgba(201,164,106,.38);border-radius:999px;background:rgba(7,25,42,.62);color:#e7d3ad;font:600 8px var(--display);letter-spacing:.12em;text-transform:uppercase;backdrop-filter:blur(7px)}
+.gallery-lightbox[data-mode="album"]{background:rgba(4,14,22,.975)}
+.album-row{display:flex;justify-content:flex-start;margin-top:18px}
+.album-open{display:inline-flex;align-items:center;gap:12px;padding:13px 18px;border:1px solid rgba(201,164,106,.42);background:rgba(201,164,106,.04);color:#e7d3ad;font:600 12px/1.35 var(--display);letter-spacing:.01em;cursor:pointer;transition:border-color .25s ease,background .25s ease,transform .25s ease}
+.album-open:hover{border-color:rgba(224,195,145,.85);background:rgba(201,164,106,.1);transform:translateY(-1px)}
+.album-open-count{min-width:22px;height:22px;display:grid;place-items:center;border-radius:999px;border:1px solid rgba(201,164,106,.35);color:#c9a46a;font-size:9px;letter-spacing:.04em}
+@media(max-width:640px){.album-row{margin-top:14px}.album-open{width:100%;justify-content:space-between;padding:14px 16px}}
