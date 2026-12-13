@@ -1146,3 +1146,101 @@ export function newAnnouncementId(now = Date.now()) {
   const salt = Math.random().toString(36).slice(2, 6);
   return `ann-${stamp}-${salt}`;
 }
+
+// ---------- video cards in the Behind the Waves gallery ----------
+
+// The mosaic mixes photo cards with video cards. The photo side skips the
+// video tiles on purpose, so they are read and written here instead. Indexes
+// are the card's own position in the mosaic, the same number the photo cards
+// use, so an edit always lands on the card that was picked.
+function escapeText(value) {
+  return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function videoFieldsFromTile(tile) {
+  const iframeTag = (tile.match(/<iframe[^>]*>/i) || [])[0] || '';
+  const videoTag = (tile.match(/<video[^>]*>/i) || [])[0] || '';
+  const sourceTag = (tile.match(/<source[^>]*>/i) || [])[0] || '';
+  const alt = (videoTag.match(/aria-label="([^"]*)"/i) || [])[1]
+    || (iframeTag.match(/title="([^"]*)"/i) || [])[1]
+    || '';
+  return {
+    kind: iframeTag ? 'youtube' : 'file',
+    path: iframeTag ? '' : ((sourceTag.match(/src="([^"]*)"/i) || [])[1] || ''),
+    youtubeId: (iframeTag.match(/embed\/([A-Za-z0-9_-]{6,})/) || [])[1] || '',
+    alt,
+    caption: (tile.match(/<b[^>]*>([^<]*)<\/b>/i) || [])[1] || ''
+  };
+}
+
+function videoFigureMarkup(fields) {
+  const label = escapeAttribute(fields.alt || fields.caption || 'MarineXperts video');
+  const caption = fields.caption ? `\n            <b>${escapeText(fields.caption)}</b>` : '';
+  if (fields.kind === 'youtube' && fields.youtubeId) {
+    return `<figure class="mosaic-tile behind-video-card">
+            <div class="behind-video-frame">
+              <iframe class="gallery-media gallery-youtube" src="${escapeAttribute(youtubeEmbedUrl(fields.youtubeId))}" title="${label}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+            </div>${caption}
+          </figure>`;
+  }
+  if (!fields.path) return null;
+  return `<figure class="mosaic-tile behind-video-card">
+            <div class="behind-video-frame">
+              <video class="gallery-media" autoplay muted loop playsinline preload="metadata" aria-label="${label}"><source src="${escapeAttribute(fields.path)}" type="video/mp4">Your browser does not support embedded video.</video>
+            </div>${caption}
+          </figure>`;
+}
+
+// Every video card in the Behind the Waves mosaic, in page order.
+export function readVideoCards(html) {
+  const source = String(html || '');
+  const range = mosaicRange(source, BEHIND_PHOTO_ID);
+  if (!range) return [];
+  const block = source.slice(range.openEnd, range.closeStart);
+  return cardSpans(block)
+    .map((span, index) => ({ index, tile: block.slice(span.start, span.end) }))
+    .filter(item => /class="mosaic-tile behind-video-card"/.test(item.tile))
+    .map(item => ({ index: item.index, ...videoFieldsFromTile(item.tile) }));
+}
+
+function rewriteVideoTile(html, index, transform) {
+  const source = String(html || '');
+  const range = mosaicRange(source, BEHIND_PHOTO_ID);
+  if (!range) return { html: source, changed: false, reason: 'The video gallery was not found in behind-the-waves.html.' };
+  const block = source.slice(range.openEnd, range.closeStart);
+  const spans = cardSpans(block);
+  const position = Number(index);
+  if (!Number.isInteger(position) || position < 0 || position >= spans.length) {
+    return { html: source, changed: false, reason: 'That card is not in the gallery any more.' };
+  }
+  const span = spans[position];
+  const tile = block.slice(span.start, span.end);
+  if (!/class="mosaic-tile behind-video-card"/.test(tile)) {
+    return { html: source, changed: false, reason: 'That card holds photos, not a video.' };
+  }
+  const next = transform(tile);
+  if (next === null) return { html: source, changed: false, reason: 'That card could not be written.' };
+  const head = next === '' ? block.slice(0, span.start).replace(/[ \t]*$/, '') : block.slice(0, span.start);
+  const out = `${head}${next}${block.slice(span.end)}`;
+  if (out === block) return { html: source, changed: false };
+  return { html: `${source.slice(0, range.openEnd)}${out}${source.slice(range.closeStart)}`, changed: true };
+}
+
+// Change one video card: its caption, its alt text, or the clip itself.
+export function rewriteVideoCard(html, index, spec = {}) {
+  return rewriteVideoTile(html, index, tile => {
+    const fields = { ...videoFieldsFromTile(tile) };
+    if (spec.caption !== undefined) fields.caption = String(spec.caption).trim();
+    if (spec.alt !== undefined) fields.alt = String(spec.alt).trim();
+    if (spec.kind) fields.kind = spec.kind;
+    if (spec.path) fields.path = spec.path;
+    if (spec.youtubeId) fields.youtubeId = spec.youtubeId;
+    if (fields.caption && !fields.alt) fields.alt = fields.caption;
+    return videoFigureMarkup(fields);
+  });
+}
+
+// Take one video card out of the mosaic.
+export function removeVideoCard(html, index) {
+  return rewriteVideoTile(html, index, () => '');
+}
