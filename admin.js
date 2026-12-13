@@ -45,8 +45,8 @@ import {
   fileExtension
 } from './assets/site-content-core.mjs';
 
-const OWNER = 'adhamsherif67A';
-const REPO = 'MarineXperts_Official';
+const OWNER = 'marinexperts-official';
+const REPO = 'marinexperts-official.github.io';
 const TOKEN_KEY = 'mx-board-studio-token';
 
 // The token lives in this tab only: it survives a reload and is gone when the
