@@ -206,6 +206,49 @@ if (galleryCards.length) {
     const width = cards[0].getBoundingClientRect().width || strip.clientWidth;
     strip.scrollBy({ left: direction * width, behavior: 'smooth' });
   };
+  const renderLightbox = (entries, startIndex, openerEl, label, mode) => {
+    strip.replaceChildren();
+    entries.forEach((entry, index) => {
+      const figure = document.createElement('figure');
+      figure.className = 'gallery-lightbox-card';
+      const image = document.createElement('img');
+      image.src = entry.src;
+      image.alt = entry.alt || '';
+      figure.append(image);
+      const text = document.createElement('figcaption');
+      text.textContent = `${entry.caption || ''}${entries.length > 1 ? `${entry.caption ? ' · ' : ''}${index + 1}` : ''}`;
+      figure.append(text);
+      strip.append(figure);
+    });
+    lightbox.querySelector('.gallery-lightbox-inner').setAttribute('aria-label', label || 'Photos in this gallery');
+    if (mode) lightbox.dataset.mode = mode; else delete lightbox.dataset.mode;
+    lightbox.hidden = false;
+    document.body.classList.add('lightbox-open');
+    opener = openerEl || null;
+    const cards = [...strip.children];
+    const target = cards[Math.max(0, Math.min(cards.length - 1, startIndex))];
+    strip.scrollLeft = target ? target.offsetLeft - strip.offsetLeft : 0;
+    updateCounter();
+    lightbox.querySelector('.gallery-lightbox-close').focus();
+  };
+
+  // Every photo in one gallery, in page order, so a whole section reads as an
+  // album instead of one card at a time.
+  const albumEntries = mosaic => [...mosaic.querySelectorAll('.mosaic-tile')].flatMap(tile => {
+    const caption = tile.querySelector('b')?.textContent?.trim() || '';
+    return [...tile.querySelectorAll('img.mosaic-photo')].map(image => ({
+      src: image.getAttribute('src'),
+      alt: image.getAttribute('alt') || caption,
+      caption
+    }));
+  });
+
+  const openAlbum = (mosaic, startIndex = 0) => {
+    const entries = albumEntries(mosaic);
+    if (!entries.length) return;
+    renderLightbox(entries, startIndex, mosaic, 'Photos in this album', 'album');
+  };
+
   const closeLightbox = () => {
     lightbox.hidden = true;
     document.body.classList.remove('lightbox-open');
@@ -216,25 +259,11 @@ if (galleryCards.length) {
     const photos = [...tile.querySelectorAll('img.mosaic-photo')];
     if (!photos.length) return;
     const caption = tile.querySelector('b')?.textContent?.trim() || '';
-    strip.replaceChildren();
-    photos.forEach((photo, index) => {
-      const figure = document.createElement('figure');
-      figure.className = 'gallery-lightbox-card';
-      const image = document.createElement('img');
-      image.src = photo.getAttribute('src');
-      image.alt = photo.getAttribute('alt') || caption;
-      figure.append(image);
-      const text = document.createElement('figcaption');
-      text.textContent = `${caption}${photos.length > 1 ? ` · ${index + 1}` : ''}`;
-      figure.append(text);
-      strip.append(figure);
-    });
-    lightbox.hidden = false;
-    document.body.classList.add('lightbox-open');
-    opener = tile;
-    strip.scrollLeft = 0;
-    updateCounter();
-    lightbox.querySelector('.gallery-lightbox-close').focus();
+    renderLightbox(photos.map(image => ({
+      src: image.getAttribute('src'),
+      alt: image.getAttribute('alt') || caption,
+      caption
+    })), 0, tile, 'Photos on this card');
   };
 
   galleryCards.forEach(({ tile }) => {
@@ -249,6 +278,60 @@ if (galleryCards.length) {
       event.preventDefault();
       openLightbox(tile);
     });
+  });
+
+  // A gallery is a set, so it says so: a count on the cover tile, a small
+  // expand icon on every tile, and one quiet button under the section.
+  document.querySelectorAll('.school-mosaic').forEach(mosaic => {
+    const tiles = [...mosaic.querySelectorAll('.mosaic-tile')];
+    const counted = tiles.map(tile => ({ tile, photos: [...tile.querySelectorAll('img.mosaic-photo')] }));
+    const total = counted.reduce((sum, item) => sum + item.photos.length, 0);
+    if (total < 2) return;
+
+    const cover = counted.find(item => item.photos.length);
+    if (cover && !cover.tile.querySelector('.album-badge')) {
+      const badge = document.createElement('span');
+      badge.className = 'album-badge';
+      badge.textContent = `+${total - 1} photos`;
+      cover.tile.append(badge);
+    }
+
+    let start = 0;
+    counted.forEach(item => {
+      if (item.photos.length) {
+        const from = start;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'album-expand';
+        button.tabIndex = -1;
+        button.setAttribute('aria-hidden', 'true');
+        button.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.2 2.2H2.2v4M9.8 13.8h4v-4M2.2 2.2l4.4 4.4M13.8 13.8l-4.4-4.4" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>';
+        button.addEventListener('click', event => {
+          event.preventDefault();
+          event.stopPropagation();
+          openAlbum(mosaic, from);
+        });
+        item.tile.append(button);
+      }
+      start += item.photos.length;
+    });
+
+    if (!mosaic.nextElementSibling || !mosaic.nextElementSibling.classList.contains('album-row')) {
+      const row = document.createElement('div');
+      row.className = 'album-row';
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'album-open';
+      const label = document.createElement('span');
+      label.textContent = 'See our albums';
+      const count = document.createElement('span');
+      count.className = 'album-open-count';
+      count.textContent = String(total);
+      open.append(label, count);
+      open.addEventListener('click', () => openAlbum(mosaic, 0));
+      row.append(open);
+      mosaic.after(row);
+    }
   });
 
   lightbox.querySelector('.gallery-lightbox-close').addEventListener('click', closeLightbox);
