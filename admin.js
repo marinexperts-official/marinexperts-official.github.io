@@ -107,6 +107,7 @@ const state = {
   video: null,
   videoCard: null,
   videoCardFile: null,
+  videoSaving: false,
   announcements: [],
   announcementFile: null
 };
@@ -1509,6 +1510,10 @@ async function saveVideo(event) {
   event.preventDefault();
   const status = $('studio-video-status');
   const button = $('studio-video-submit');
+  // A second click while the first save is in flight would add the same card
+  // twice, so the form stays shut until the first save comes back.
+  if (state.videoSaving) return;
+  state.videoSaving = true;
   if (!state.canWrite) {
     setStatus(status, 'This token cannot write to the repository, so nothing can be saved.', 'error');
     return;
@@ -1576,6 +1581,7 @@ async function saveVideo(event) {
     if (sessionEnded(error)) return;
     setStatus(status, error instanceof ApiError ? error.message : `The video was not saved: ${error.message}`, 'error');
   } finally {
+    state.videoSaving = false;
     button.disabled = false;
   }
 }
