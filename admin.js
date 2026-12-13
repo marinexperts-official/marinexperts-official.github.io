@@ -33,6 +33,9 @@ import {
   videoAssetPathFor,
   replaceHeroVideo,
   addVideoCard,
+  readVideoCards,
+  rewriteVideoCard,
+  removeVideoCard,
   bumpServiceWorkerCache,
   VIDEO_LIMITS,
   ANNOUNCEMENTS_PATH,
@@ -102,6 +105,8 @@ const state = {
   gallerySaving: false,
   galleryHtml: null,
   video: null,
+  videoCard: null,
+  videoCardFile: null,
   announcements: [],
   announcementFile: null
 };
@@ -315,6 +320,7 @@ async function loadRepoState() {
     renderPhotoForm();
     renderGalleryManager();
     updateVideoUi();
+    renderVideoCards();
     renderAnnouncements();
     setStatus(status, '');
   } catch (error) {
@@ -1574,6 +1580,177 @@ async function saveVideo(event) {
   }
 }
 
+// ---------- video cards in the Behind the Waves gallery ----------
+
+// The gallery mixes photo cards with video cards. The photo side skips the
+// video cards, so they are listed and edited here, by their position in the
+// mosaic, which is the number the photo cards use too.
+function renderVideoCards() {
+  const select = $('studio-video-card');
+  const list = $('studio-video-card-list');
+  const note = $('studio-video-card-note');
+  if (!select || !list || !note) return;
+  const cards = readVideoCards(state.behindHtml);
+  select.replaceChildren();
+  cards.forEach(card => {
+    const option = document.createElement('option');
+    option.value = String(card.index);
+    option.textContent = `Card ${card.index + 1} · ${card.caption || card.alt || 'untitled'}`;
+    select.append(option);
+  });
+  list.replaceChildren();
+  if (!cards.length) {
+    note.textContent = 'This gallery has no video cards yet. Add one above and it appears here.';
+    $('studio-video-card-save').disabled = true;
+    $('studio-video-card-remove').disabled = true;
+    $('studio-video-card-caption').value = '';
+    $('studio-video-card-alt').value = '';
+    return;
+  }
+  if (!cards.some(card => card.index === state.videoCard)) state.videoCard = cards[0].index;
+  select.value = String(state.videoCard);
+  const card = cards.find(item => item.index === state.videoCard) || cards[0];
+
+  cards.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'studio-gallery-row';
+    const slot = document.createElement('span');
+    slot.className = 'studio-gallery-slot';
+    slot.textContent = String(item.index + 1).padStart(2, '0');
+    const name = document.createElement('span');
+    name.className = 'studio-gallery-name';
+    const source = item.kind === 'youtube' ? 'YouTube link' : (item.path.split('/').pop() || 'clip');
+    name.textContent = `${item.caption || 'no caption'} · ${item.alt || 'no alt text'} · ${source}`;
+    row.append(slot, name);
+    if (item.index === card.index) row.style.outline = '1px solid rgba(201,164,106,.55)';
+    list.append(row);
+  });
+
+  $('studio-video-card-caption').value = card.caption;
+  $('studio-video-card-alt').value = card.alt;
+  note.textContent = `Showing card ${card.index + 1}: ${card.kind === 'youtube' ? 'a YouTube link' : (card.path.split('/').pop() || 'a clip')}. The gallery holds ${cards.length} of ${VIDEO_LIMITS.maxGalleryCards} video cards.`;
+  $('studio-video-card-save').disabled = !state.canWrite;
+  $('studio-video-card-remove').disabled = !state.canWrite;
+}
+
+function loadVideoCardFile(file) {
+  const note = $('studio-video-card-file-note');
+  state.videoCardFile = null;
+  if (!file) {
+    note.textContent = 'Nothing picked. The clip stays as it is.';
+    return;
+  }
+  if (!VIDEO_LIMITS.types.includes(file.type)) {
+    note.textContent = 'That file is not an mp4 or webm. Export it as mp4 and try again.';
+    return;
+  }
+  if (file.size > VIDEO_LIMITS.maxBytes) {
+    note.textContent = `That video is ${formatBytes(file.size)}. Keep it under ${formatBytes(VIDEO_LIMITS.maxBytes)} so the save stays reliable.`;
+    return;
+  }
+  state.videoCardFile = file;
+  note.textContent = `${file.name} · ${formatBytes(file.size)} · replaces the clip on this card when you save.`;
+}
+
+async function saveVideoCard() {
+  const status = $('studio-video-card-status');
+  const button = $('studio-video-card-save');
+  if (!state.canWrite) {
+    setStatus(status, 'This token cannot write to the repository, so nothing can be saved.', 'error');
+    return;
+  }
+  const cards = readVideoCards(state.behindHtml);
+  const card = cards.find(item => item.index === state.videoCard);
+  if (!card) {
+    setStatus(status, 'Pick a card first.', 'error');
+    return;
+  }
+  const caption = $('studio-video-card-caption').value.trim();
+  const alt = $('studio-video-card-alt').value.trim();
+  const files = [];
+  const messages = [];
+  const spec = { caption, alt };
+
+  if (state.videoCardFile) {
+    const path = videoAssetPathFor('gallery', state.videoCardFile.name.replace(/\.[^.]+$/, ''), state.assetPaths);
+    const buffer = await state.videoCardFile.arrayBuffer();
+    files.push({ path, base64: encodeBytes(buffer) });
+    spec.path = path;
+    spec.kind = 'file';
+    spec.youtubeId = '';
+    messages.push(`replace the clip on a gallery card with ${path.split('/').pop()}`);
+  } else {
+    messages.push('edit a gallery video card');
+  }
+
+  button.disabled = true;
+  setStatus(status, 'Saving to GitHub…');
+  try {
+    const edit = rewriteVideoCard(state.behindHtml, card.index, spec);
+    if (!edit.changed) throw new Error('That card already says exactly this.');
+    state.behindHtml = edit.html;
+    files.push({ path: 'behind-the-waves.html', base64: encodeText(edit.html) });
+
+    const bump = bumpServiceWorkerCache(state.swSource);
+    if (bump.changed) {
+      state.swSource = bump.source;
+      files.push({ path: 'sw.js', base64: encodeText(bump.source) });
+    }
+
+    const result = await commitFiles(files, `Update the site from Board Studio: ${messages.join(', ')}`);
+    if (spec.path) state.assetPaths.push(spec.path);
+    state.videoCardFile = null;
+    $('studio-video-card-file').value = '';
+    $('studio-video-card-file-note').textContent = 'Nothing picked. The clip stays as it is.';
+    setStatus(status, 'Saved. ', 'good', [commitLink(result.sha), ' The live site updates in about a minute.']);
+    await loadRepoState();
+    renderVideoCards();
+  } catch (error) {
+    if (sessionEnded(error)) return;
+    setStatus(status, error instanceof ApiError ? error.message : `The card was not saved: ${error.message}`, 'error');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function removeVideoCardFromGallery() {
+  const status = $('studio-video-card-status');
+  const button = $('studio-video-card-remove');
+  if (!state.canWrite) {
+    setStatus(status, 'This token cannot write to the repository, so nothing can be saved.', 'error');
+    return;
+  }
+  const cards = readVideoCards(state.behindHtml);
+  const card = cards.find(item => item.index === state.videoCard);
+  if (!card) {
+    setStatus(status, 'Pick a card first.', 'error');
+    return;
+  }
+  button.disabled = true;
+  setStatus(status, 'Saving to GitHub…');
+  try {
+    const gone = removeVideoCard(state.behindHtml, card.index);
+    if (!gone.changed) throw new Error('That card is not in the gallery any more.');
+    state.behindHtml = gone.html;
+    const files = [{ path: 'behind-the-waves.html', base64: encodeText(gone.html) }];
+    const bump = bumpServiceWorkerCache(state.swSource);
+    if (bump.changed) {
+      state.swSource = bump.source;
+      files.push({ path: 'sw.js', base64: encodeText(bump.source) });
+    }
+    const result = await commitFiles(files, 'Update the site from Board Studio: remove a video card from the gallery');
+    state.videoCard = null;
+    setStatus(status, 'Removed. ', 'good', [commitLink(result.sha), ' The clip file stays in assets/, so it can be put back.']);
+    await loadRepoState();
+    renderVideoCards();
+  } catch (error) {
+    if (sessionEnded(error)) return;
+    setStatus(status, error instanceof ApiError ? error.message : `The card was not removed: ${error.message}`, 'error');
+  } finally {
+    button.disabled = false;
+  }
+}
+
 // ---------- announcements ----------
 
 function formatAnnouncementDate(value) {
@@ -1794,7 +1971,7 @@ function wire() {
       document.querySelectorAll('.studio-panel').forEach(panel => {
         panel.hidden = panel.id !== `panel-${tab.dataset.panel}`;
       });
-      if (tab.dataset.panel === 'videos') renderVideoPreview();
+      if (tab.dataset.panel === 'videos') { renderVideoPreview(); renderVideoCards(); }
       if (tab.dataset.panel === 'announcements') renderAnnouncements();
       // On a phone the tab strip scrolls sideways; bring the chosen tab into view.
       if (tab.scrollIntoView) tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -1809,6 +1986,28 @@ function wire() {
   $('studio-video-url').addEventListener('input', () => { renderVideoPreview(); });
   $('studio-video-name').addEventListener('input', updateVideoUi);
   $('studio-video-form').addEventListener('submit', saveVideo);
+
+  $('studio-video-card').addEventListener('change', () => {
+    state.videoCard = Number($('studio-video-card').value);
+    renderVideoCards();
+  });
+  $('studio-video-card-save').addEventListener('click', saveVideoCard);
+  $('studio-video-card-remove').addEventListener('click', removeVideoCardFromGallery);
+  const videoCardInput = $('studio-video-card-file');
+  videoCardInput.addEventListener('change', () => loadVideoCardFile(videoCardInput.files && videoCardInput.files[0]));
+  const videoCardDrop = $('studio-video-card-drop');
+  ['dragenter', 'dragover'].forEach(type => videoCardDrop.addEventListener(type, event => {
+    event.preventDefault();
+    videoCardDrop.classList.add('is-over');
+  }));
+  ['dragleave', 'drop'].forEach(type => videoCardDrop.addEventListener(type, event => {
+    event.preventDefault();
+    videoCardDrop.classList.remove('is-over');
+  }));
+  videoCardDrop.addEventListener('drop', event => {
+    const file = event.dataTransfer?.files?.[0];
+    if (file) loadVideoCardFile(file);
+  });
 
   const videoInput = $('studio-video-file');
   videoInput.addEventListener('change', () => loadVideoFile(videoInput.files && videoInput.files[0]));
