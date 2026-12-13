@@ -894,6 +894,12 @@ export function addVideoCard(html, spec = {}) {
   }
   const card = videoCardMarkup(spec);
   if (!card) return { html: source, changed: false, reason: 'Give a video file or a YouTube link first.' };
+  if (spec.position === 'top') {
+    // First tile of the mosaic, so the clip opens the gallery instead of
+    // landing in the last free cell at the bottom.
+    const before = source.slice(0, range.gridOpen).replace(/\s*$/, '\n          ');
+    return { html: `${before}${card}\n          ${source.slice(range.gridOpen).replace(/^\s*/, '')}`, changed: true };
+  }
   return insertBehindCard(source, card, range.end);
 }
 
