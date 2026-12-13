@@ -532,3 +532,4 @@ body.lightbox-open{overflow:hidden}
 .album-open:hover{border-color:rgba(224,195,145,.85);background:rgba(201,164,106,.1);transform:translateY(-1px)}
 .album-open-count{min-width:22px;height:22px;display:grid;place-items:center;border-radius:999px;border:1px solid rgba(201,164,106,.35);color:#c9a46a;font-size:9px;letter-spacing:.04em}
 @media(max-width:640px){.album-row{margin-top:14px}.album-open{width:100%;justify-content:space-between;padding:14px 16px}}
+@media(min-width:901px) and (max-width:1150px){.topbar:not(.portal-topbar) .nav-links{font-size:11px}.topbar:not(.portal-topbar) .nav-left{gap:18px}.topbar:not(.portal-topbar) .nav-right{gap:12px}.topbar:not(.portal-topbar) .nav-right .portal-link{padding-left:11px}}
