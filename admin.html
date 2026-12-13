@@ -184,7 +184,7 @@
             <div>
               <p class="studio-eyebrow">Media</p>
               <h2>Videos</h2>
-              <p class="studio-hint">Replace the welcome video at the top of the home page, add a card to the Behind the Waves gallery, or play a video behind the heading on the schools page. Upload an mp4 that is saved into the site, or paste a YouTube link that plays in the same place.</p>
+              <p class="studio-hint">Replace the welcome video at the top of the home page, add a card to the Behind the Waves gallery, edit the video cards already in that gallery, or play a video behind the heading on the schools page. Upload an mp4 that is saved into the site, or paste a YouTube link that plays in the same place.</p>
             </div>
           </div>
 
@@ -241,6 +241,33 @@
                 <div><dt>File size</dt><dd id="studio-fact-video-bytes">—</dd></div>
               </dl>
             </div>
+
+            <form class="studio-card" id="studio-video-card-form">
+              <p class="studio-label">Cards in the Behind the Waves gallery</p>
+              <label class="studio-label" for="studio-video-card">Card</label>
+              <select class="studio-input" id="studio-video-card"></select>
+              <p class="studio-hint" id="studio-video-card-note">Pick a card to change it.</p>
+              <div class="studio-gallery-list" id="studio-video-card-list"></div>
+
+              <label class="studio-label" for="studio-video-card-caption">Caption shown under the clip</label>
+              <input class="studio-input" id="studio-video-card-caption" type="text" placeholder="Leave empty for no caption" autocomplete="off">
+
+              <label class="studio-label" for="studio-video-card-alt">Alt text (read out by screen readers)</label>
+              <input class="studio-input" id="studio-video-card-alt" type="text" placeholder="Describe what the video shows" autocomplete="off">
+
+              <label class="studio-label" for="studio-video-card-file">Replace the clip (optional)</label>
+              <label class="studio-drop" id="studio-video-card-drop">
+                <input id="studio-video-card-file" type="file" accept="video/mp4,video/webm">
+                <span class="studio-drop-icon" aria-hidden="true">+</span>
+                <strong>Drop an mp4 here or browse</strong>
+                <small>mp4 or webm, up to 30 MB</small>
+              </label>
+              <p class="studio-hint" id="studio-video-card-file-note">Nothing picked. The clip stays as it is.</p>
+
+              <button class="studio-button" type="button" id="studio-video-card-save" disabled>Save this card</button>
+              <button class="studio-button" type="button" id="studio-video-card-remove" disabled>Remove this card</button>
+              <p class="studio-status" id="studio-video-card-status" role="status" aria-live="polite"></p>
+            </form>
           </div>
         </section>
 
