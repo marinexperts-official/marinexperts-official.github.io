@@ -504,3 +504,9 @@ body.lightbox-open{overflow:hidden}
    tiles change: they take two rows and read 4:3 like the photos beside them. */
 .school-mosaic.behind-waves-mosaic .mosaic-feature,
 .school-mosaic.behind-waves-mosaic .mosaic-wide{grid-row:span 2}
+
+/* A caption on a video card sits over the clip, the way a photo card's caption
+   sits over its photo, so the card keeps its shape. */
+.behind-waves-mosaic .behind-video-card>b{position:absolute;left:16px;right:16px;bottom:14px;z-index:3;color:#f4f2ec;font:600 12px var(--display);letter-spacing:-.02em;text-shadow:0 1px 12px rgba(3,13,21,.92)}
+.behind-waves-mosaic .behind-video-card>b:before{content:"";position:absolute;left:-16px;right:-16px;top:-26px;bottom:-14px;z-index:-1;background:linear-gradient(180deg,transparent,rgba(3,13,21,.78));pointer-events:none}
+@media(max-width:640px){.behind-waves-mosaic .behind-video-card>b{left:12px;right:12px;bottom:10px;font-size:10px}}
