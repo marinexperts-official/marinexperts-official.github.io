@@ -510,3 +510,9 @@ body.lightbox-open{overflow:hidden}
 .behind-waves-mosaic .behind-video-card>b{position:absolute;left:16px;right:16px;bottom:14px;z-index:3;color:#f4f2ec;font:600 12px var(--display);letter-spacing:-.02em;text-shadow:0 1px 12px rgba(3,13,21,.92)}
 .behind-waves-mosaic .behind-video-card>b:before{content:"";position:absolute;left:-16px;right:-16px;top:-26px;bottom:-14px;z-index:-1;background:linear-gradient(180deg,transparent,rgba(3,13,21,.78));pointer-events:none}
 @media(max-width:640px){.behind-waves-mosaic .behind-video-card>b{left:12px;right:12px;bottom:10px;font-size:10px}}
+
+/* The pool clip behind the Behind the Waves heading is a wide shot, so on a
+   phone the cover crop is steered a little left to keep the two of them in
+   frame instead of only the deck behind them. */
+.subhero-background-video.btw-hero-video{object-position:46% 50%}
+@media(max-width:640px){.subhero-background-video.btw-hero-video{object-position:40% 50%}}
