@@ -342,10 +342,12 @@ body.lightbox-open{overflow:hidden}
 @media(max-width:640px){
   .gallery-lightbox{padding:0}
   .gallery-lightbox-inner{height:100%;width:100%}
-  .gallery-lightbox-card img{max-height:calc(100% - 80px);border-radius:0}
-  .gallery-lightbox-close{top:10px;right:10px}
-  .gallery-lightbox-arrow.is-prev{left:8px}
-  .gallery-lightbox-arrow.is-next{right:8px}
+  .gallery-lightbox-card{height:100%;padding:0 10px 94px;gap:12px}
+  .gallery-lightbox-card img{max-height:calc(100% - 40px);border-radius:0}
+  .gallery-lightbox-close{top:12px;right:12px}
+  .gallery-lightbox-arrow{top:auto;bottom:26px;transform:none;width:44px;height:44px}
+  .gallery-lightbox-arrow.is-prev{left:calc(50% - 58px)}
+  .gallery-lightbox-arrow.is-next{right:calc(50% - 58px)}
   .gallery-lightbox-count{top:18px;left:16px}
 }
 /* The caption belongs at the bottom of every card, whatever the card's shape. */
@@ -524,7 +526,7 @@ body.lightbox-open{overflow:hidden}
 .mosaic-tile .album-expand:hover{border-color:rgba(224,195,145,.85);background:rgba(7,25,42,.8)}
 @media(hover:none){.mosaic-tile .album-expand{opacity:.92;transform:none}}
 .mosaic-tile .album-badge{position:absolute;left:auto;top:auto;right:10px;bottom:10px;z-index:5;line-height:1;white-space:nowrap;padding:5px 9px 4px;border:1px solid rgba(201,164,106,.38);border-radius:999px;background:rgba(7,25,42,.62);color:#e7d3ad;font:600 8px var(--display);letter-spacing:.12em;text-transform:uppercase;backdrop-filter:blur(7px)}
-.gallery-lightbox[data-mode="album"]{background:rgba(4,14,22,.975)}
+.gallery-lightbox[data-mode="album"]{background:rgba(4,14,22,.99)}
 .album-row{display:flex;justify-content:flex-start;margin-top:18px}
 .album-open{display:inline-flex;align-items:center;gap:12px;padding:13px 18px;border:1px solid rgba(201,164,106,.42);background:rgba(201,164,106,.04);color:#e7d3ad;font:600 12px/1.35 var(--display);letter-spacing:.01em;cursor:pointer;transition:border-color .25s ease,background .25s ease,transform .25s ease}
 .album-open:hover{border-color:rgba(224,195,145,.85);background:rgba(201,164,106,.1);transform:translateY(-1px)}
