@@ -495,11 +495,11 @@ body.lightbox-open{overflow:hidden}
 .hero-proof div{align-items:center;text-align:center}
 
 /* Gallery photos keep their own 4:3 shape so a wide shot shows whole instead of
-   losing its top and bottom to a crop. One photo per row on a phone, three
-   across on a wide screen. */
+   losing its top and bottom to a crop. One photo per row on a phone, two across
+   on a wide screen so four photos sit in two even rows. */
 .school-mosaic:not(.behind-waves-mosaic){grid-template-columns:1fr;grid-auto-rows:auto;gap:10px}
 .school-mosaic:not(.behind-waves-mosaic) .mosaic-tile{grid-column:auto;grid-row:auto;aspect-ratio:4/3}
-@media(min-width:641px){.school-mosaic:not(.behind-waves-mosaic){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:641px){.school-mosaic:not(.behind-waves-mosaic){grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* The moments mosaic mixes portrait photos with video tiles, so only its wide
    tiles change: they take two rows and read 4:3 like the photos beside them. */
 .school-mosaic.behind-waves-mosaic .mosaic-feature,
