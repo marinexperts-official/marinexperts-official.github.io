@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marinexperts-site-v116';
+const CACHE_NAME = 'marinexperts-site-v117';
 const CORE_FILES = [
   './',
   './index.html',
