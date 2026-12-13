@@ -141,7 +141,7 @@
             </form>
 
             <div class="studio-card studio-preview-card">
-              <p class="studio-label">Preview</p>
+              <p class="studio-label">Preview only</p>
               <div class="studio-preview-frame" id="studio-preview-frame">
                 <canvas id="studio-preview-canvas" width="800" height="1067" aria-label="Cropped preview of the photo"></canvas>
                 <p class="studio-preview-empty" id="studio-preview-empty">Pick a photo to see the crop that will be saved.</p>
@@ -197,6 +197,12 @@
                 <option value="schools-hero">Schools page hero · behind the heading on the schools page</option>
               </select>
 
+              <label class="studio-label" id="studio-video-place-label" for="studio-video-place">Where in the gallery</label>
+              <select class="studio-input" id="studio-video-place">
+                <option value="end">Last card · the end of the gallery</option>
+                <option value="top">First card · the top of the gallery</option>
+              </select>
+
               <label class="studio-label" for="studio-video-source">How</label>
               <select class="studio-input" id="studio-video-source">
                 <option value="file">Upload an mp4, saved into assets/</option>
@@ -231,9 +237,9 @@
             </form>
 
             <div class="studio-card studio-preview-card">
-              <p class="studio-label">Preview</p>
+              <p class="studio-label">Preview only</p>
               <div class="studio-preview-frame studio-video-frame" id="studio-video-preview">
-                <p class="studio-preview-empty" id="studio-video-empty">Pick an mp4 or paste a YouTube link to see it here.</p>
+                <p class="studio-preview-empty" id="studio-video-empty">Preview only. Pick an mp4 or paste a YouTube link to see it here; where it is saved is chosen above.</p>
               </div>
               <dl class="studio-facts">
                 <div><dt>Saved as</dt><dd id="studio-fact-video-path">—</dd></div>
