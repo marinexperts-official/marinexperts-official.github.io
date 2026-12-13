@@ -1407,6 +1407,9 @@ function updateVideoUi() {
   $('studio-video-url-row').hidden = source !== 'youtube';
   const path = videoTargetPath();
   const where = videoWhere();
+  // The gallery is the only place with a choice of position inside the mosaic.
+  $('studio-video-place').hidden = where !== 'gallery';
+  $('studio-video-place-label').hidden = where !== 'gallery';
   $('studio-video-path-hint').textContent = source === 'youtube'
     ? `No file is saved. The link goes into ${videoPageName()}.`
     : path;
@@ -1559,7 +1562,7 @@ async function saveVideo(event) {
       files.push({ path: 'schools.html', base64: encodeText(swap.html) });
       messages.push('set the video in the schools page hero');
     } else {
-      const added = addVideoCard(state.behindHtml, { kind: youtubeId ? 'youtube' : 'file', path, youtubeId, alt, name: $('studio-video-name').value.trim() });
+      const added = addVideoCard(state.behindHtml, { kind: youtubeId ? 'youtube' : 'file', path, youtubeId, alt, name: $('studio-video-name').value.trim(), position: $('studio-video-place').value });
       if (!added.changed) throw new Error(added.reason || 'The gallery could not be updated.');
       state.behindHtml = added.html;
       files.push({ path: 'behind-the-waves.html', base64: encodeText(added.html) });
