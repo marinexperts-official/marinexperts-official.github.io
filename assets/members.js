@@ -217,6 +217,16 @@ function openNotifyForm() {
       window.setTimeout(() => renderGate(), 1200);
     }
   });
+  // The frame is tall, so the link under it sits a long scroll away. A second
+  // copy above the frame is in sight the moment the panel opens.
+  const hint = document.createElement('p');
+  hint.className = 'member-notify-fallback';
+  const hintLink = document.createElement('a');
+  hintLink.href = notifyFormUrl(state.member.email, false);
+  hintLink.target = '_blank';
+  hintLink.rel = 'noopener';
+  hintLink.textContent = 'Form not working? Open it in its own tab';
+  hint.append(hintLink);
   const fallback = document.createElement('p');
   fallback.className = 'member-notify-fallback';
   const link = document.createElement('a');
@@ -225,7 +235,7 @@ function openNotifyForm() {
   link.rel = 'noopener';
   link.textContent = 'Form not sending? Open it in its own tab';
   fallback.append(link);
-  panel.append(frame, fallback);
+  panel.append(hint, frame, fallback);
   elements.gate.append(panel);
 }
 
@@ -511,4 +521,3 @@ if (document.readyState === 'loading') {
 } else {
   start();
 }
-
